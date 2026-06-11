@@ -1,0 +1,20 @@
+# Maven
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.eclipse/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fichiers sensibles
+src/main/java/com/esitec/undergroundpad/service/EmailService.java
+src/main/java/com/esitec/undergroundpad/service/GoogleAuthService.java
+
+# Logs
+*.log
