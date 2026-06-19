@@ -6,6 +6,8 @@ import com.esitec.undergroundpad.model.*;
 import com.esitec.undergroundpad.service.AuthService;
 import com.esitec.undergroundpad.service.NotificationService;
 import com.esitec.undergroundpad.util.ChartService;
+import com.esitec.undergroundpad.util.ChartComponents;
+import com.esitec.undergroundpad.service.PresentationModeService;
 import javafx.animation.*;
 import javafx.geometry.*;
 import javafx.scene.Scene;
@@ -26,6 +28,7 @@ import com.esitec.undergroundpad.util.SkeletonLoader;
 import com.esitec.undergroundpad.util.StageManager;
 import javafx.util.Duration;
 import java.io.File;
+import java.util.List;
 
 public class DashboardChefView {
 
@@ -34,6 +37,7 @@ public class DashboardChefView {
     private BorderPane mainLayout;
     private StackPane contentArea;
     private Button[] menuBtns;
+    private StackPane presentationOverlay;
     private Label badgeLabel;
 
     public DashboardChefView(Utilisateur user) {
@@ -67,6 +71,7 @@ public class DashboardChefView {
             scene.getStylesheets().add(
                 getClass().getResource("/css/style.css").toExternalForm());
         } catch (Exception ignored) {}
+        this.presentationOverlay = contentArea;
         return scene;
     }
 
@@ -152,7 +157,9 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
             {"🎯", "Progression", ""},
             {"🔐", "Logs d\'audit", ""},
             {"📅", "Calendrier", ""},
-            {"📧", "Envoyer un email", ""}
+            {"📧", "Envoyer un email", ""},
+            {"🎬", "Mode Présentation", ""},
+            {"ℹ️", "À propos", ""}
         };
 
         menuBtns = new Button[items.length];
@@ -362,6 +369,8 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
                 case 7 -> showAudit();
                 case 8 -> showCalendrier();
                 case 9 -> showEmailComposer();
+                case 10 -> startPresentationMode();
+                case 11 -> showAbout();
             }
             FadeTransition fi = new FadeTransition(Duration.millis(200), contentArea);
             fi.setFromValue(0); fi.setToValue(1); fi.play();
@@ -572,12 +581,12 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
             "-fx-background-color: transparent;" +
             "-fx-tab-min-height: 38px;"
         );
-        Tab t1 = new Tab("⏳  En attente");
-        t1.setClosable(false);
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        VBox.setVgrow(tabs, Priority.ALWAYS);
+        Tab t1 = new Tab("⏳  En attente de validation");
         t1.setContent(buildUsersTable(false));
 
         Tab t2 = new Tab("👥  Tous les utilisateurs");
-        t2.setClosable(false);
         t2.setContent(buildUsersTable(true));
 
         tabs.getTabs().addAll(t1, t2);
@@ -592,6 +601,7 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
         box.setPadding(new Insets(16, 0, 0, 0));
 
         TableView<Utilisateur> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setStyle(
             "-fx-background-color: #111827;" +
             "-fx-border-color: #1E293B; -fx-border-radius: 10px;" +
@@ -723,8 +733,34 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
                 }
                 Button supBtn = styledBtn("🗑 Suppr.", "#DC2626");
                 supBtn.setOnAction(e -> {
-                    controller.supprimerUtilisateur(u.getId());
-                    showUtilisateurs();
+                    Stage currentStage = (Stage) mainLayout.getScene().getWindow();
+                    ConfirmDialog.confirm(
+                        currentStage,
+                        "Supprimer l'utilisateur",
+                        "Voulez-vous vraiment supprimer " +
+                            u.getNomComplet() + " ? Cette action est irreversible.",
+                        "🗑  Supprimer",
+                        ConfirmDialog.DialogType.DANGER,
+                        () -> {
+                            boolean ok = controller.supprimerUtilisateur(u.getId());
+                            if (ok) {
+                                com.esitec.undergroundpad.service.AuditService
+                                    .getInstance().log(
+                                        com.esitec.undergroundpad.service.AuthService
+                                            .getUtilisateurConnecte(),
+                                        com.esitec.undergroundpad.service.AuditService
+                                            .SUPPRESSION,
+                                        "Utilisateur supprimé : " + u.getEmail()
+                                    );
+                                showNotification(
+                                    "🗑  Utilisateur supprimé", "#EF4444");
+                                showUtilisateurs();
+                            } else {
+                                showNotification(
+                                    "❌ Erreur lors de la suppression", "#EF4444");
+                            }
+                        }
+                    );
                 });
                 hb.getChildren().add(supBtn);
                 setGraphic(hb);
@@ -736,8 +772,17 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
             ? controller.getTousUtilisateurs()
             : controller.getComptesEnAttente();
         table.getItems().addAll(users);
+        table.setFixedCellSize(54);
+        int rowCount = Math.max(table.getItems().size() + 1, 6);
+        table.setPrefHeight(54 * rowCount);
         VBox.setVgrow(table, Priority.ALWAYS);
-        box.getChildren().add(table);
+
+        if (users.isEmpty()) {
+            box.getChildren().add(
+                EmptyState.create(EmptyState.Type.NO_USERS, null, null));
+        } else {
+            box.getChildren().add(table);
+        }
         return box;
     }
 
@@ -832,6 +877,7 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
 
         // Table cours
         TableView<Cours> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setStyle(
             "-fx-background-color: #111827;" +
             "-fx-border-color: #1E293B; -fx-border-radius: 10px;");
@@ -931,39 +977,8 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
     }
 
     private void showStats() {
-        VBox content = new VBox(24);
-        content.setPadding(new Insets(32));
-        content.setStyle("-fx-background-color: #0A0E1A;");
-
-        Text title = new Text("Statistiques globales");
-        title.setFont(Font.font("SF Pro Display", FontWeight.BOLD, 24));
-        title.setFill(Color.web("#F1F5F9"));
-
-        SeanceDAO sdao = new SeanceDAO();
-        HBox row1 = new HBox(16);
-        row1.getChildren().addAll(
-            createAnimatedStatCard("✅",
-                String.valueOf(sdao.countByStatut("VALIDEE")),
-                "Séances validées", "#10B981"),
-            createAnimatedStatCard("⏳",
-                String.valueOf(sdao.countByStatut("EN_ATTENTE")),
-                "En attente", "#EAB308"),
-            createAnimatedStatCard("❌",
-                String.valueOf(sdao.countByStatut("REJETEE")),
-                "Rejetées", "#EF4444")
-        );
-
-        HBox chartsRow = new HBox(16);
-        chartsRow.getChildren().addAll(
-            wrapChart(ChartService.createPieChart(350, 280), "Répartition statuts"),
-            wrapChart(ChartService.createLineChart(370, 280), "Courbe séances")
-        );
-
-        VBox barBox = wrapChart(
-            ChartService.createBarChart(740, 260), "Progression par matière");
-
-        content.getChildren().addAll(title, row1, chartsRow, barBox);
-        contentArea.getChildren().setAll(wrapScroll(content));
+        StatistiquesView sv = new StatistiquesView();
+        contentArea.getChildren().setAll(sv.build());
     }
 
     private void showFicheSuivi() {
@@ -1103,5 +1118,25 @@ logoBox.getChildren().addAll(logoIcon, logoTxt);
     private void showEmailComposer() {
         EmailComposerView ecv = new EmailComposerView();
         contentArea.getChildren().setAll(wrapScroll(ecv.build()));
+    }
+
+    private void startPresentationMode() {
+        if (PresentationModeService.getInstance().isRunning()) {
+            ConfirmDialog.toast(contentArea,
+                "⚠️  Mode présentation déjà en cours", "#EAB308", 2000);
+            return;
+        }
+        PresentationModeService.getInstance().start(contentArea, idx -> {
+            for (Button b : menuBtns) styleMenuBtn(b, false);
+            if (idx >= 0 && idx < menuBtns.length) {
+                styleMenuBtn(menuBtns[idx], true);
+            }
+            handleMenu(idx);
+        });
+    }
+
+    private void showAbout() {
+        AboutView av = new AboutView();
+        contentArea.getChildren().setAll(wrapScroll(av.build()));
     }
 }

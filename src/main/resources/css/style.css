@@ -470,3 +470,99 @@
     -fx-arc-width: 6px;
     -fx-arc-height: 6px;
 }
+
+
+/* ===== FIX colonne fantôme blanche dans les TableView ===== */
+.table-view .filler {
+    -fx-background-color: #111827;
+    -fx-border-color: transparent transparent #1E293B transparent;
+}
+
+.table-view .column-header.filler,
+.table-view .column-header-background .filler {
+    -fx-background-color: #0D1117;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #0D1117;
+}
+
+.table-view {
+    -fx-background-color: #111827;
+}
+
+.table-view .table-row-cell:empty {
+    -fx-background-color: #111827;
+}
+
+.table-view .table-row-cell:empty .table-cell {
+    -fx-border-color: transparent;
+}
+
+.table-view .corner {
+    -fx-background-color: #0D1117;
+}
+
+/* ===== FIX TabPane fond blanc ===== */
+.tab-pane .tab-content-area {
+    -fx-background-color: #0A0E1A;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #0D1117;
+}
+
+.tab-pane > * {
+    -fx-background-color: #0A0E1A;
+}
+
+/* ===== FIX TableView lignes vides ===== */
+.table-view .table-row-cell:empty {
+    -fx-background-color: #111827;
+    -fx-border-color: transparent transparent #1A2235 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-view .table-row-cell:empty .table-cell {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+
+.table-view .table-row-cell:empty:hover {
+    -fx-background-color: #111827;
+}
+
+/* ===== FIX colonne fantôme blanche ===== */
+.table-view .filler {
+    -fx-background-color: #111827;
+}
+
+.table-view .column-header-background .filler {
+    -fx-background-color: #0D1117;
+}
+
+.table-view .corner {
+    -fx-background-color: #0D1117;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #0D1117;
+}
+
+/* ===== FIX ScrollPane fond blanc ===== */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}

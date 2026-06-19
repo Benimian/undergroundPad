@@ -257,6 +257,7 @@ public class DashboardResponsableView {
         title.setFill(Color.web("#F1F5F9"));
 
         TableView<Seance> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setStyle(
             "-fx-background-color: #111827;" +
             "-fx-border-color: #1E293B; -fx-border-radius: 8px;"
@@ -394,6 +395,7 @@ public class DashboardResponsableView {
 
     private TableView<Seance> buildSeanceTable(boolean withActions) {
         TableView<Seance> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setStyle(
             "-fx-background-color: #111827;" +
             "-fx-border-color: #1E293B; -fx-border-radius: 8px;"

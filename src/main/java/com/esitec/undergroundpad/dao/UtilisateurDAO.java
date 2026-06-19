@@ -95,11 +95,39 @@ public class UtilisateurDAO {
     }
 
     public boolean supprimerUtilisateur(int id) {
-        String sql = "DELETE FROM utilisateurs WHERE id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) { e.printStackTrace(); return false; }
+        try {
+            // Désactiver d'abord les contraintes FK pour éviter l'erreur
+            // Si l'user a des cours/seances liés, on désaffecte d'abord
+            try (PreparedStatement ps1 = conn.prepareStatement(
+                    "UPDATE cours SET enseignant_id = NULL WHERE enseignant_id = ?")) {
+                ps1.setInt(1, id);
+                ps1.executeUpdate();
+            }
+            try (PreparedStatement ps2 = conn.prepareStatement(
+                    "UPDATE classes SET responsable_id = NULL WHERE responsable_id = ?")) {
+                ps2.setInt(1, id);
+                ps2.executeUpdate();
+            }
+            try (PreparedStatement ps3 = conn.prepareStatement(
+                    "UPDATE filieres SET chef_id = NULL WHERE chef_id = ?")) {
+                ps3.setInt(1, id);
+                ps3.executeUpdate();
+            }
+            try (PreparedStatement ps4 = conn.prepareStatement(
+                    "UPDATE audit_logs SET user_id = NULL WHERE user_id = ?")) {
+                ps4.setInt(1, id);
+                ps4.executeUpdate();
+            }
+            // Puis supprimer l'utilisateur
+            try (PreparedStatement ps5 = conn.prepareStatement(
+                    "DELETE FROM utilisateurs WHERE id = ?")) {
+                ps5.setInt(1, id);
+                return ps5.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("❌ Erreur suppression: " + e.getMessage());
+            return false;
+        }
     }
 
     public List<Utilisateur> findByRole(Role role) {

@@ -1,16 +1,35 @@
 package com.esitec.undergroundpad.view;
 
 import com.esitec.undergroundpad.controller.LoginController;
-import com.esitec.undergroundpad.util.StageManager;
-import javafx.animation.*;
-import javafx.geometry.*;
+
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Control;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextField;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.layout.*;
-import javafx.scene.paint.*;
-import javafx.scene.shape.*;
-import javafx.scene.text.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
 
 public class LoginView {
@@ -210,7 +229,7 @@ public class LoginView {
         logoTxt.setFill(Color.WHITE);
         logoBox.getChildren().addAll(logoIcon, logoTxt);
 
-        Text title = new Text("Bon retour 👋");
+        Text title = new Text("By beni & Maxime");
         title.setFont(Font.font("SF Pro Display", FontWeight.BOLD, 26));
         title.setFill(Color.web("#F1F5F9"));
 
